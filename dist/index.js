@@ -165,9 +165,15 @@ function secretKeyCaller(secretKey) {
     throw invalidArgument("secretKey must be a non-empty string with no spaces or line breaks.");
   }
   if (secretKey.startsWith("pk_")) {
-    throw invalidArgument("secretKey is a public app key (pk_...). This SDK needs the store's secret key.");
+    throw invalidArgument("secretKey is a public app key (pk_...). createReturnsClient needs the store's secret key.");
   }
   return { authorization: `Bearer ${secretKey}` };
+}
+function publishableKeyCaller(publishableKey) {
+  if (!isHeaderSafe(publishableKey) || !publishableKey.startsWith("pk_") || publishableKey.length === 3) {
+    throw invalidArgument("publishableKey must start with pk_ and contain no spaces or line breaks.");
+  }
+  return { authorization: `Bearer ${publishableKey}` };
 }
 function withShopperIp(caller, ip) {
   if (!isPublicAddress(ip)) {
@@ -257,7 +263,7 @@ function pageNumber(page) {
 }
 
 // src/return-session.ts
-function returnSession(send, token) {
+function returnSession(send, token, runtime) {
   let replaced = false;
   async function call(request) {
     if (replaced) {
@@ -273,7 +279,7 @@ function returnSession(send, token) {
   const given = async (operation, path, input) => data(operation, path, inputWith(input, []));
   const returnPath = (returnId) => `/returns/${pathSegment(returnId, "returnId")}`;
   const itemPath = (returnId, itemId) => `${returnPath(returnId)}/items/${pathSegment(itemId, "itemId")}`;
-  return {
+  const session = {
     async startReturn(input = {}) {
       const { status, data: started } = await call({
         operation: "createReturn",
@@ -303,9 +309,14 @@ function returnSession(send, token) {
     prepareShipping: async (returnId, input) => given("getShippingMethods", `${returnPath(returnId)}/shipping`, input),
     priceReturn: async (returnId, input) => given("reviewQuote", `${returnPath(returnId)}/quote`, input),
     submit: async (returnId, input) => given("submitReturn", `${returnPath(returnId)}/submit`, input),
-    openCheckout: async (returnId, input) => given("startHostedCheckout", `${returnPath(returnId)}/checkout`, input),
     cancel: async (returnId, input) => given("cancelReturn", `${returnPath(returnId)}/cancel`, input)
   };
+  if (runtime === "browser") return session;
+  const serverSession = {
+    ...session,
+    openCheckout: async (returnId, input) => given("startHostedCheckout", `${returnPath(returnId)}/checkout`, input)
+  };
+  return serverSession;
 }
 
 // src/shape.ts
@@ -460,7 +471,7 @@ function queryOf(input) {
   const entries = Object.entries(toWire(input));
   return `?${new URLSearchParams(entries.filter((entry) => entry[1] !== void 0))}`;
 }
-function createSend(options) {
+function createSend(options, credentials) {
   const root = apiRoot(options.baseUrl);
   const timeoutMs = options.timeoutMs ?? 3e4;
   const doFetch = options.fetch ?? ((input, init) => fetch(input, init));
@@ -491,6 +502,7 @@ function createSend(options) {
         method,
         headers,
         body: body?.text,
+        ...credentials && { credentials },
         // Following a redirect would hand the credential to wherever it points.
         redirect: "manual",
         signal
@@ -543,17 +555,26 @@ function createReturnsClient(options) {
   return {
     forShopper(shopper) {
       const send = sendAs(withShopperIp(caller, shopper?.ip));
-      const data = async (call) => (await send(call)).data;
-      return {
-        getConfiguration: () => data({ operation: "getConfiguration", path: "/configuration" }),
-        lookup: (input) => data({ operation: "createSession", path: "/sessions", input }),
-        withSession(sessionToken) {
-          if (!isHeaderSafe(sessionToken)) {
-            throw invalidArgument("withSession needs the session token from lookup or startReturn.");
-          }
-          return returnSession(send, sessionToken);
-        }
-      };
+      return shopperClient(send, (token) => returnSession(send, token));
+    }
+  };
+}
+function createBrowserReturnsClient(options) {
+  if (!isRecord(options)) throw invalidArgument("createBrowserReturnsClient needs { publishableKey, baseUrl }.");
+  const caller = publishableKeyCaller(options.publishableKey);
+  const send = createSend(options, "omit")(caller);
+  return shopperClient(send, (token) => returnSession(send, token, "browser"));
+}
+function shopperClient(send, sessionFor) {
+  const data = async (call) => (await send(call)).data;
+  return {
+    getConfiguration: () => data({ operation: "getConfiguration", path: "/configuration" }),
+    lookup: (input) => data({ operation: "createSession", path: "/sessions", input }),
+    withSession(sessionToken) {
+      if (!isHeaderSafe(sessionToken)) {
+        throw invalidArgument("withSession needs the session token from lookup or startReturn.");
+      }
+      return sessionFor(sessionToken);
     }
   };
 }
@@ -571,6 +592,7 @@ function unsupportedInputs(outcome, supported) {
 export {
   API_VERSION,
   PostcoReturnsError,
+  createBrowserReturnsClient,
   createReturnsClient,
   isKnownAction,
   isPostcoReturnsError,

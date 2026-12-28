@@ -2381,7 +2381,7 @@ type CancelInput = Api<"CancelRequest">;
  * with a new snapshot in `return`; use its `revision` for the next write. No write is ever sent twice.
  * `return.nextAction` names the next step of the whole journey.
  */
-interface ReturnSession {
+interface BrowserReturnSession {
     /**
      * Creates the order's draft, or reopens it. The answer carries a new session token. If it times out,
      * call it again on this object: it reopens the draft the first call may have made.
@@ -2414,12 +2414,14 @@ interface ReturnSession {
      * `stale` with code `quote_changed`, show `submission.quote` and ask the shopper again.
      */
     submit(returnId: string, input: SubmitInput): Promise<SubmitResult>;
+    cancel(returnId: string, input: CancelInput): Promise<CancelResult>;
+}
+interface ReturnSession extends BrowserReturnSession {
     /**
      * A ticket for PostCo's hosted card page, for the `mode` and fingerprint a next action names. On
      * `ready`, have the shopper's browser POST `ticket` to `destination`. Nothing is charged by this call.
      */
     openCheckout(returnId: string, input: OpenCheckoutInput): Promise<CheckoutResult>;
-    cancel(returnId: string, input: CancelInput): Promise<CancelResult>;
 }
 
 interface ReturnsClientOptions extends TransportOptions {
@@ -2432,16 +2434,23 @@ interface ReturnsClientOptions extends TransportOptions {
     /** Per request, 30000 by default. */
     timeoutMs?: number;
 }
-interface Shopper {
+interface BrowserReturnsClientOptions extends TransportOptions {
+    /** The store's publishable key, starting with `pk_`. */
+    publishableKey: string;
+}
+interface ShopperLookup {
     /** The store's public settings. Needs no session. */
     getConfiguration(): Promise<ConfigurationResult>;
-    /**
-     * Verifies the shopper against one order. Keep `session.token` on your server, for that shopper
-     * only; it expires at `session.expiresAt`. Creates nothing.
-     */
+    /** Verifies the shopper against one order. The token expires at `session.expiresAt`. Creates nothing. */
     lookup(input: LookupInput): Promise<LookupResult>;
-    /** Continues with a token from `lookup` or `startReturn`. */
+}
+interface Shopper extends ShopperLookup {
+    /** Continues on your server with a token from `lookup` or `startReturn`, for that shopper only. */
     withSession(sessionToken: string): ReturnSession;
+}
+interface BrowserReturnsClient extends ShopperLookup {
+    /** Continues with a token from `lookup` or `startReturn`. Keep the token private to the current shopper. */
+    withSession(sessionToken: string): BrowserReturnSession;
 }
 interface ReturnsClient {
     /**
@@ -2454,6 +2463,7 @@ interface ReturnsClient {
     }): Shopper;
 }
 declare function createReturnsClient(options: ReturnsClientOptions): ReturnsClient;
+declare function createBrowserReturnsClient(options: BrowserReturnsClientOptions): BrowserReturnsClient;
 
 type ApiErrorType = (typeof ERROR_TYPES)[number];
 /** `usage_error`, `connection_error` and `response_error` come from the SDK. The rest come from the API. */
@@ -2512,4 +2522,4 @@ declare function unsupportedInputs(outcome: Outcome, supported: readonly string[
 /** The API version this SDK was written against, sent as `X-Headless-Version`. */
 declare const API_VERSION = "2027-01-01";
 
-export { API_VERSION, type Answer, type AnswerQuestionsInput, type AnswerReturnQuestionsInput, type CancelInput, type CancelResult, type CancellationOutcome, type CheckoutOutcome, type CheckoutResult, type ChooseReasonInput, type ChooseResolutionInput, type Configuration, type ConfigurationResult, type Item, type ItemResult, type ItemsResult, type KnownNextAction, type KnownNextActionKind, type ListReplacementsInput, type LookupInput, type LookupResult, type Money, type NextAction, type NextActionOf, type Offer, type OpenCheckoutInput, PostcoReturnsError, type PostcoReturnsErrorCode, type PostcoReturnsErrorType, type PrepareShippingInput, type PrepareShippingResult, type PriceReturnInput, type PriceReturnResult, type QuestionsResult, type Quote, type QuoteOutcome, type RemoveItemInput, type RemoveResult, type ReplacementsResult, type RequiredInput, type Requirements, type Return, type ReturnPayment, type ReturnProgress, type ReturnResult, type ReturnSession, type ReturnableLine, type ReturnsClient, type ReturnsClientOptions, type SavedChoice, type SelectItemInput, type SelectionOutcome, type SelectionResult, type ShippingMethod, type ShippingOutcome, type Shopper, type StartReturnInput, type StartReturnResult, type SubmissionOutcome, type SubmitInput, type SubmitResult, type UnknownNextAction, createReturnsClient, isKnownAction, isPostcoReturnsError, unsupportedInputs };
+export { API_VERSION, type Answer, type AnswerQuestionsInput, type AnswerReturnQuestionsInput, type BrowserReturnSession, type BrowserReturnsClient, type BrowserReturnsClientOptions, type CancelInput, type CancelResult, type CancellationOutcome, type CheckoutOutcome, type CheckoutResult, type ChooseReasonInput, type ChooseResolutionInput, type Configuration, type ConfigurationResult, type Item, type ItemResult, type ItemsResult, type KnownNextAction, type KnownNextActionKind, type ListReplacementsInput, type LookupInput, type LookupResult, type Money, type NextAction, type NextActionOf, type Offer, type OpenCheckoutInput, PostcoReturnsError, type PostcoReturnsErrorCode, type PostcoReturnsErrorType, type PrepareShippingInput, type PrepareShippingResult, type PriceReturnInput, type PriceReturnResult, type QuestionsResult, type Quote, type QuoteOutcome, type RemoveItemInput, type RemoveResult, type ReplacementsResult, type RequiredInput, type Requirements, type Return, type ReturnPayment, type ReturnProgress, type ReturnResult, type ReturnSession, type ReturnableLine, type ReturnsClient, type ReturnsClientOptions, type SavedChoice, type SelectItemInput, type SelectionOutcome, type SelectionResult, type ShippingMethod, type ShippingOutcome, type Shopper, type StartReturnInput, type StartReturnResult, type SubmissionOutcome, type SubmitInput, type SubmitResult, type UnknownNextAction, createBrowserReturnsClient, createReturnsClient, isKnownAction, isPostcoReturnsError, unsupportedInputs };

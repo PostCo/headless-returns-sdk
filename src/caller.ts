@@ -1,10 +1,6 @@
 import { isPublicAddress } from "./buyer-ip";
 import { invalidArgument, PostcoReturnsError } from "./errors";
 
-/**
- * Who is calling, as request headers. The journey methods never see the credential, so another kind of
- * caller (a public app key) can be added here without changing them.
- */
 export type CallerHeaders = Readonly<Record<string, string>>;
 
 const HEADER_SAFE = /^[\x21-\x7e]+$/;
@@ -36,9 +32,16 @@ export function secretKeyCaller(secretKey: string): CallerHeaders {
     throw invalidArgument("secretKey must be a non-empty string with no spaces or line breaks.");
   }
   if (secretKey.startsWith("pk_")) {
-    throw invalidArgument("secretKey is a public app key (pk_...). This SDK needs the store's secret key.");
+    throw invalidArgument("secretKey is a public app key (pk_...). createReturnsClient needs the store's secret key.");
   }
   return { authorization: `Bearer ${secretKey}` };
+}
+
+export function publishableKeyCaller(publishableKey: string): CallerHeaders {
+  if (!isHeaderSafe(publishableKey) || !publishableKey.startsWith("pk_") || publishableKey.length === 3) {
+    throw invalidArgument("publishableKey must start with pk_ and contain no spaces or line breaks.");
+  }
+  return { authorization: `Bearer ${publishableKey}` };
 }
 
 export function withShopperIp(caller: CallerHeaders, ip: string): CallerHeaders {

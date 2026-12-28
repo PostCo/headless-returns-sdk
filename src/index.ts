@@ -1,5 +1,13 @@
-export { createReturnsClient, type ReturnsClient, type ReturnsClientOptions, type Shopper } from "./client";
-export { type ReturnSession } from "./return-session";
+export {
+  createBrowserReturnsClient,
+  createReturnsClient,
+  type BrowserReturnsClient,
+  type BrowserReturnsClientOptions,
+  type ReturnsClient,
+  type ReturnsClientOptions,
+  type Shopper,
+} from "./client";
+export { type BrowserReturnSession, type ReturnSession } from "./return-session";
 export {
   isPostcoReturnsError,
   PostcoReturnsError,

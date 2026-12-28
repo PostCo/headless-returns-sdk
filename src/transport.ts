@@ -60,7 +60,7 @@ function queryOf(input: Record<string, unknown>): string {
   return `?${new URLSearchParams(entries.filter((entry): entry is [string, string] => entry[1] !== undefined))}`;
 }
 
-export function createSend(options: TransportOptions): (caller: CallerHeaders) => Send {
+export function createSend(options: TransportOptions, credentials?: "omit"): (caller: CallerHeaders) => Send {
   const root = apiRoot(options.baseUrl);
   const timeoutMs = options.timeoutMs ?? 30_000;
   const doFetch = options.fetch ?? ((input: string, init: RequestInit) => fetch(input, init));
@@ -95,6 +95,7 @@ export function createSend(options: TransportOptions): (caller: CallerHeaders) =
           method,
           headers,
           body: body?.text,
+          ...(credentials && { credentials }),
           // Following a redirect would hand the credential to wherever it points.
           redirect: "manual",
           signal,

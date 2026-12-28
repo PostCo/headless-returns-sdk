@@ -8,7 +8,7 @@ import type * as T from "./types";
  * with a new snapshot in `return`; use its `revision` for the next write. No write is ever sent twice.
  * `return.nextAction` names the next step of the whole journey.
  */
-export interface ReturnSession {
+export interface BrowserReturnSession {
   /**
    * Creates the order's draft, or reopens it. The answer carries a new session token. If it times out,
    * call it again on this object: it reopens the draft the first call may have made.
@@ -39,15 +39,20 @@ export interface ReturnSession {
    * `stale` with code `quote_changed`, show `submission.quote` and ask the shopper again.
    */
   submit(returnId: string, input: T.SubmitInput): Promise<T.SubmitResult>;
+  cancel(returnId: string, input: T.CancelInput): Promise<T.CancelResult>;
+}
+
+export interface ReturnSession extends BrowserReturnSession {
   /**
    * A ticket for PostCo's hosted card page, for the `mode` and fingerprint a next action names. On
    * `ready`, have the shopper's browser POST `ticket` to `destination`. Nothing is charged by this call.
    */
   openCheckout(returnId: string, input: T.OpenCheckoutInput): Promise<T.CheckoutResult>;
-  cancel(returnId: string, input: T.CancelInput): Promise<T.CancelResult>;
 }
 
-export function returnSession(send: Send, token: string): ReturnSession {
+export function returnSession(send: Send, token: string): ReturnSession;
+export function returnSession(send: Send, token: string, runtime: "browser"): BrowserReturnSession;
+export function returnSession(send: Send, token: string, runtime?: "browser"): BrowserReturnSession {
   let replaced = false;
 
   async function call<R>(request: Omit<Call, "session">): Promise<{ status: number; data: R }> {
@@ -72,7 +77,7 @@ export function returnSession(send: Send, token: string): ReturnSession {
   const itemPath = (returnId: string, itemId: string) =>
     `${returnPath(returnId)}/items/${pathSegment(itemId, "itemId")}`;
 
-  return {
+  const session: BrowserReturnSession = {
     async startReturn(input = {}) {
       const { status, data: started } = await call<{
         session: { token: string; expiresAt: string };
@@ -111,7 +116,12 @@ export function returnSession(send: Send, token: string): ReturnSession {
     prepareShipping: async (returnId, input) => given("getShippingMethods", `${returnPath(returnId)}/shipping`, input),
     priceReturn: async (returnId, input) => given("reviewQuote", `${returnPath(returnId)}/quote`, input),
     submit: async (returnId, input) => given("submitReturn", `${returnPath(returnId)}/submit`, input),
-    openCheckout: async (returnId, input) => given("startHostedCheckout", `${returnPath(returnId)}/checkout`, input),
     cancel: async (returnId, input) => given("cancelReturn", `${returnPath(returnId)}/cancel`, input),
   };
+  if (runtime === "browser") return session;
+  const serverSession: ReturnSession = {
+    ...session,
+    openCheckout: async (returnId, input) => given("startHostedCheckout", `${returnPath(returnId)}/checkout`, input),
+  };
+  return serverSession;
 }

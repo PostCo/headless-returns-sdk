@@ -24,7 +24,7 @@ export type KnownNextAction = { [Kind in KnownNextActionKind]: NextActionOf<Kind
 /** A step this SDK version does not know. `rawKind` is what the API sent. */
 export type UnknownNextAction = { kind: "unknown"; rawKind: string };
 
-/** What the API says the shopper can do next. Switch on `kind`. */
+/** What the API says the customer can do next. Switch on `kind`. */
 export type NextAction = KnownNextAction | UnknownNextAction;
 
 export function isKnownAction(action: NextAction): action is KnownNextAction {

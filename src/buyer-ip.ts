@@ -1,7 +1,7 @@
 const IPV4_MAPPED = 0xffff_0000_0000n;
 
 /**
- * Ranges the API refuses as not being a shopper's public address. IPv4 is compared in its IPv4-mapped
+ * Ranges the API refuses as not being a customer's public address. IPv4 is compared in its IPv4-mapped
  * IPv6 form, so one check covers both families.
  */
 const NOT_PUBLIC_V4 = [

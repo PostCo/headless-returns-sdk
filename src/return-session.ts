@@ -4,7 +4,7 @@ import type { Call, Send } from "./transport";
 import type * as T from "./types";
 
 /**
- * One shopper's journey with one session token. Writes take the return's current `revision` and answer
+ * One customer's journey with one session token. Writes take the return's current `revision` and answer
  * with a new snapshot in `return`; use its `revision` for the next write. No write is ever sent twice.
  * `return.nextAction` names the next step of the whole journey.
  */
@@ -25,7 +25,7 @@ export interface BrowserReturnSession {
   chooseReason(returnId: string, itemId: string, input: T.ChooseReasonInput): Promise<T.ItemResult>;
   /** Answers one stage of an item's questions. */
   answerQuestions(returnId: string, itemId: string, input: T.AnswerQuestionsInput): Promise<T.ItemResult>;
-  /** The variants of a replacement product, with what each one costs the shopper. */
+  /** The variants of a replacement product, with what each one costs the customer. */
   listReplacements(returnId: string, itemId: string, input: T.ListReplacementsInput): Promise<T.ReplacementsResult>;
   /** Saves a refund method or a replacement. Anything but `selection.status === "saved"` saved nothing. */
   chooseResolution(returnId: string, itemId: string, input: T.ChooseResolutionInput): Promise<T.SelectionResult>;
@@ -36,7 +36,7 @@ export interface BrowserReturnSession {
   priceReturn(returnId: string, input: T.PriceReturnInput): Promise<T.PriceReturnResult>;
   /**
    * Narrow on `submission.status`. Only `submitted` and `already_submitted` mean the request exists. On
-   * `stale` with code `quote_changed`, show `submission.quote` and ask the shopper again.
+   * `stale` with code `quote_changed`, show `submission.quote` and ask the customer again.
    */
   submit(returnId: string, input: T.SubmitInput): Promise<T.SubmitResult>;
   cancel(returnId: string, input: T.CancelInput): Promise<T.CancelResult>;
@@ -45,7 +45,7 @@ export interface BrowserReturnSession {
 export interface ReturnSession extends BrowserReturnSession {
   /**
    * A ticket for PostCo's hosted card page, for the `mode` and fingerprint a next action names. On
-   * `ready`, have the shopper's browser POST `ticket` to `destination`. Nothing is charged by this call.
+   * `ready`, have the customer's browser POST `ticket` to `destination`. Nothing is charged by this call.
    */
   openCheckout(returnId: string, input: T.OpenCheckoutInput): Promise<T.CheckoutResult>;
 }
@@ -62,7 +62,7 @@ export function returnSession(send: Send, token: string, runtime?: "browser"): B
         type: "usage_error",
         message:
           "startReturn replaced this session token. Save replacementSessionToken and continue with " +
-          "shopper.withSession(replacementSessionToken).",
+          "customer.withSession(replacementSessionToken).",
       });
     }
     return send<R>({ ...request, session: token });

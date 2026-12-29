@@ -1,6 +1,6 @@
 {
   "name": "@postco/headless-returns",
-  "version": "0.1.0-preview.2",
+  "version": "0.1.0-preview.3",
   "description": "Browser and server SDK for PostCo's headless returns API",
   "type": "module",
   "engines": {

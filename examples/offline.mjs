@@ -89,9 +89,9 @@ const answers = {
         zip: "78701",
         country: "United States",
         first_name: "Demo",
-        last_name: "Shopper",
+        last_name: "Customer",
         phone: null,
-        email: "shopper@example.com",
+        email: "customer@example.com",
         country_code: "US",
       },
       address_fingerprint: fingerprint,
@@ -140,7 +140,8 @@ const answers = {
   }],
 };
 
-async function offlineFetch(url, { method }) {
+async function offlineFetch(url, { method, headers }) {
+  assert.equal(new Headers(headers).get("X-Headless-Buyer-IP"), "8.8.8.8");
   const route = `${method} ${new URL(url).pathname.replace("/headless/v1", "")}`;
   const answer = answers[route];
   if (!answer) throw new Error(`The offline example has no answer for ${route}`);
@@ -153,11 +154,11 @@ const client = createReturnsClient({
   baseUrl: "https://returns.example.invalid",
   fetch: offlineFetch,
 });
-const shopper = client.forShopper({ ip: "8.8.8.8" });
+const customer = client.forCustomer({ ip: "8.8.8.8" });
 
-const found = await shopper.lookup({ order: "DEMO", emailOrPhone: "shopper@example.com" });
-const started = await shopper.withSession(found.session.token).startReturn();
-const returns = shopper.withSession(started.replacementSessionToken);
+const found = await customer.lookup({ order: "DEMO", emailOrPhone: "customer@example.com" });
+const started = await customer.withSession(found.session.token).startReturn();
+const returns = customer.withSession(started.replacementSessionToken);
 const { id } = started.return;
 
 const { items } = await returns.listItems(id);

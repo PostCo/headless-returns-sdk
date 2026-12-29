@@ -158,7 +158,7 @@ function secretKeyCaller(secretKey) {
     throw PostcoReturnsError.from({
       code: "browser_not_allowed",
       type: "usage_error",
-      message: "The secret key must stay on your server. This looks like a browser or app, where shoppers can read it. Call the SDK from your server and send the browser only what it needs to show."
+      message: "The secret key must stay on your server. This looks like a browser or app, where customers can read it. Call the SDK from your server and send the browser only what it needs to show."
     });
   }
   if (!isHeaderSafe(secretKey)) {
@@ -175,10 +175,10 @@ function publishableKeyCaller(publishableKey) {
   }
   return { authorization: `Bearer ${publishableKey}` };
 }
-function withShopperIp(caller, ip) {
+function withCustomerIp(caller, ip) {
   if (!isPublicAddress(ip)) {
     throw invalidArgument(
-      "forShopper needs the shopper's own public IPv4 or IPv6 address, as one value. Take it from your hosting provider, never from anything the browser can set. For local development, pass any public test address."
+      "forCustomer needs the customer's own public IPv4 or IPv6 address, as one value. Take it from your hosting provider, never from anything the browser can set. For local development, pass any public test address."
     );
   }
   return { ...caller, "x-headless-buyer-ip": ip };
@@ -270,7 +270,7 @@ function returnSession(send, token, runtime) {
       throw PostcoReturnsError.from({
         code: "session_replaced",
         type: "usage_error",
-        message: "startReturn replaced this session token. Save replacementSessionToken and continue with shopper.withSession(replacementSessionToken)."
+        message: "startReturn replaced this session token. Save replacementSessionToken and continue with customer.withSession(replacementSessionToken)."
       });
     }
     return send({ ...request, session: token });
@@ -553,9 +553,9 @@ function createReturnsClient(options) {
   const caller = secretKeyCaller(options.secretKey);
   const sendAs = createSend(options);
   return {
-    forShopper(shopper) {
-      const send = sendAs(withShopperIp(caller, shopper?.ip));
-      return shopperClient(send, (token) => returnSession(send, token));
+    forCustomer(customer) {
+      const send = sendAs(withCustomerIp(caller, customer?.ip));
+      return customerClient(send, (token) => returnSession(send, token));
     }
   };
 }
@@ -563,9 +563,9 @@ function createBrowserReturnsClient(options) {
   if (!isRecord(options)) throw invalidArgument("createBrowserReturnsClient needs { publishableKey, baseUrl }.");
   const caller = publishableKeyCaller(options.publishableKey);
   const send = createSend(options, "omit")(caller);
-  return shopperClient(send, (token) => returnSession(send, token, "browser"));
+  return customerClient(send, (token) => returnSession(send, token, "browser"));
 }
-function shopperClient(send, sessionFor) {
+function customerClient(send, sessionFor) {
   const data = async (call) => (await send(call)).data;
   return {
     getConfiguration: () => data({ operation: "getConfiguration", path: "/configuration" }),

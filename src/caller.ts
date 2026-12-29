@@ -24,7 +24,7 @@ export function secretKeyCaller(secretKey: string): CallerHeaders {
       code: "browser_not_allowed",
       type: "usage_error",
       message:
-        "The secret key must stay on your server. This looks like a browser or app, where shoppers can read it. " +
+        "The secret key must stay on your server. This looks like a browser or app, where customers can read it. " +
         "Call the SDK from your server and send the browser only what it needs to show.",
     });
   }
@@ -44,10 +44,10 @@ export function publishableKeyCaller(publishableKey: string): CallerHeaders {
   return { authorization: `Bearer ${publishableKey}` };
 }
 
-export function withShopperIp(caller: CallerHeaders, ip: string): CallerHeaders {
+export function withCustomerIp(caller: CallerHeaders, ip: string): CallerHeaders {
   if (!isPublicAddress(ip)) {
     throw invalidArgument(
-      "forShopper needs the shopper's own public IPv4 or IPv6 address, as one value. Take it from your hosting " +
+      "forCustomer needs the customer's own public IPv4 or IPv6 address, as one value. Take it from your hosting " +
         "provider, never from anything the browser can set. For local development, pass any public test address.",
     );
   }

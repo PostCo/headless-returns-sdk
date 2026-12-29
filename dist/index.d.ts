@@ -112,11 +112,11 @@ interface components {
             /** @description True when the store uses native returns and its return portal is open. When false, starting a new return gives 409. */
             available: boolean;
             /**
-             * @description The language used when a shopper's choice is missing or unsupported. English when the store set none.
+             * @description The language used when a customer's choice is missing or unsupported. English when the store set none.
              * @example en
              */
             default_locale: string;
-            /** @description Language codes a shopper may choose. The default language comes first. */
+            /** @description Language codes a customer may choose. The default language comes first. */
             supported_locales: string[];
             /** @description The permission names granted to this credential. */
             operations: string[];
@@ -154,7 +154,7 @@ interface components {
                 return?: components["schemas"]["Return"] | components["schemas"]["WarrantyClaimSnapshot"];
             };
         };
-        /** @description What the client should do next. Branch on kind and treat an unknown kind as view_status. x-known-kinds lists every kind. x-kind-fields lists the fields a kind carries besides kind: required ones are always sent, optional ones depend on the answer. A kind with no entry carries only kind. x-kind-schemas names the exact shape of a kind whose fields depend on each other. step is the hosted portal's step name on a return snapshot, and the item step on an item answer. A kind names a step in the flow of the return it came with: regular, gift or withdrawal. When an operation's own answer carries next_action, follow it rather than return.next_action: the saved return does not know what was just refused or priced, so after a quote it still says review_quote. Before you follow it, check the same answer's inputs: the named call can be the one you just made. If inputs lists a required field your app cannot send, do not repeat the call, and send the shopper to the hosted return center. A kind is sent only when the credential holds every operation its calls use: choose_shipping_method and edit_from_address need returns.shipping and returns.quote, choose_items, finish_item, choose_replacement, review_items and answer_questions need items.read and items.write, finish_payment and pay_balance need returns.submit and returns.show. A withdrawal reads its review with returns.show. A public app key is never sent a kind that needs hosted payment or the online store: edit_cart, finish_payment, open_checkout, open_store, pay_balance, quote_exchange, save_exchange, setup_card and validate_cart. Otherwise continue_in_hosted_portal with code operation_not_allowed takes its place. */
+        /** @description What the client should do next. Branch on kind and treat an unknown kind as view_status. x-known-kinds lists every kind. x-kind-fields lists the fields a kind carries besides kind: required ones are always sent, optional ones depend on the answer. A kind with no entry carries only kind. x-kind-schemas names the exact shape of a kind whose fields depend on each other. step is the hosted portal's step name on a return snapshot, and the item step on an item answer. A kind names a step in the flow of the return it came with: regular, gift or withdrawal. When an operation's own answer carries next_action, follow it rather than return.next_action: the saved return does not know what was just refused or priced, so after a quote it still says review_quote. Before you follow it, check the same answer's inputs: the named call can be the one you just made. If inputs lists a required field your app cannot send, do not repeat the call, and send the customer to the hosted return center. A kind is sent only when the credential holds every operation its calls use: choose_shipping_method and edit_from_address need returns.shipping and returns.quote, choose_items, finish_item, choose_replacement, review_items and answer_questions need items.read and items.write, finish_payment and pay_balance need returns.submit and returns.show. A withdrawal reads its review with returns.show. A public app key is never sent a kind that needs hosted payment or the online store: edit_cart, finish_payment, open_checkout, open_store, pay_balance, quote_exchange, save_exchange, setup_card and validate_cart. Otherwise continue_in_hosted_portal with code operation_not_allowed takes its place. */
         NextAction: {
             /** @description edit_from_address means no method takes the saved postal address: call shipping for address_fingerprint and from_address, then call shipping again with the corrected address. */
             kind: string;
@@ -174,7 +174,7 @@ interface components {
             /** @description Send it to quote and submit. When review_quote has none, send the method you last quoted with, or call the shipping call if you have not chosen one. */
             shipping_method_id?: string;
             quote_fingerprint?: components["schemas"]["Fingerprint"];
-            /** @description Show the shopper what they are confirming before the next call. exchange_address is the replacement address; send confirm_address true to submit. */
+            /** @description Show the customer what they are confirming before the next call. exchange_address is the replacement address; send confirm_address true to submit. */
             confirmations?: "exchange_address"[];
         };
         OpenCheckoutAction: components["schemas"]["QuotedCheckoutAction"] | components["schemas"]["InstantOnlyCheckoutAction"];
@@ -240,7 +240,7 @@ interface components {
              */
             can_edit?: true;
             /**
-             * @description Present only on a valid edit draft: an update draft whose original is still pending, customer-editable, native and supported for the same shop and order. Absent on an ordinary draft and when the original no longer qualifies. Check for this literal true to keep a shopper in edit mode.
+             * @description Present only on a valid edit draft: an update draft whose original is still pending, customer-editable, native and supported for the same shop and order. Absent on an ordinary draft and when the original no longer qualifies. Check for this literal true to keep a customer in edit mode.
              * @constant
              */
             editing?: true;
@@ -256,11 +256,11 @@ interface components {
         };
         LookupRequest: {
             /**
-             * @description The order name or id the shopper typed.
+             * @description The order name or id the customer typed.
              * @example #1001
              */
             order: string;
-            /** @example shopper@example.com */
+            /** @example customer@example.com */
             email_or_phone: string;
         };
         /** @description Send token as X-Headless-Session. It is bound to one shop, one credential, one order and, when present, the active return id, and expires after 30 minutes. An edit or discard success returns a fresh session token bound to the return in that response; replace the previous token with it. */
@@ -272,12 +272,12 @@ interface components {
         /** @description Optional. An empty object or no body is the same as sending neither field. Both fields apply only when a new draft is created. A resumed draft keeps its language and country. */
         CreateReturnRequest: {
             /**
-             * @description The shopper's language. A code the store supports exactly is saved as that code, with case ignored. Otherwise its base language is tried, so fr-CA saves fr when the store supports fr but not fr-CA. Otherwise the store's default language is saved, then English. A malformed value gives 400 invalid_locale_code.
+             * @description The customer's language. A code the store supports exactly is saved as that code, with case ignored. Otherwise its base language is tried, so fr-CA saves fr when the store supports fr but not fr-CA. Otherwise the store's default language is saved, then English. A malformed value gives 400 invalid_locale_code.
              * @example fr
              */
             locale_code?: string;
             /**
-             * @description An ISO 3166-1 alpha-2 country, such as the country the shopper's connection comes from. It is used only when the order has no address and its currency names no country. An unknown code gives 400 invalid_fallback_country_code.
+             * @description An ISO 3166-1 alpha-2 country, such as the country the customer's connection comes from. It is used only when the order has no address and its currency names no country. An unknown code gives 400 invalid_fallback_country_code.
              * @example FR
              */
             fallback_country_code?: string;
@@ -299,7 +299,7 @@ interface components {
                 /** Format: date-time */
                 archived?: string;
             };
-            /** @description The shopper’s return parcel. Delivery by the carrier is separate from the merchant receiving the pieces. This does not describe a replacement shipment. */
+            /** @description The customer’s return parcel. Delivery by the carrier is separate from the merchant receiving the pieces. This does not describe a replacement shipment. */
             shipment?: {
                 /** @enum {string} */
                 kind: "mail" | "custom" | "label";
@@ -374,10 +374,10 @@ interface components {
                 method: string;
                 /** @enum {string} */
                 status: "pending" | "approved" | "received" | "resolved" | "pending_refund" | "pending_exchange" | "rejected" | "completed" | "cancelled";
-                /** @description Present only when status is rejected and the merchant recorded a non-blank reason, matching what the hosted return summary shows the shopper. */
+                /** @description Present only when status is rejected and the merchant recorded a non-blank reason, matching what the hosted return summary shows the customer. */
                 reject_reason?: string;
                 /**
-                 * @description Present when the shopper can keep this piece.
+                 * @description Present when the customer can keep this piece.
                  * @constant
                  */
                 keep_item?: true;
@@ -396,7 +396,7 @@ interface components {
             /** @constant */
             email_sent?: true;
             last4?: string;
-            /** @description Only with payment_required and an amount. Signed from the shopper's side: replacement and fees are positive, credit and bonus are negative. The rows are in the amount's currency and add up exactly to amount, otherwise the whole field is left out. Built from the saved return, never from an older quote. */
+            /** @description Only with payment_required and an amount. Signed from the customer's side: replacement and fees are positive, credit and bonus are negative. The rows are in the amount's currency and add up exactly to amount, otherwise the whole field is left out. Built from the saved return, never from an older quote. */
             breakdown?: components["schemas"]["NamedAmount"][];
             /** @description Only with payment_required. The saved items of this return, so a page can match a product picture through the saved row's image_url. No customer details. Entries that fail validation are dropped. */
             items?: {
@@ -451,7 +451,7 @@ interface components {
             answers: components["schemas"]["Answer"][];
         };
         /**
-         * @description Use return.revision from the latest response. A stale write can give 409 or a stale outcome. Reload before asking the shopper to confirm again. A completed submission may return already_submitted.
+         * @description Use return.revision from the latest response. A stale write can give 409 or a stale outcome. Reload before asking the customer to confirm again. A completed submission may return already_submitted.
          * @example 9f2c41d07a3b6e58
          */
         Revision: string;
@@ -796,13 +796,13 @@ interface components {
         };
         /** @description Present only when the saved method is usable, so it matches an entry in methods. */
         SelectedShippingMethodId: string;
-        /** @description Present when the shopper can correct the postal address, including after a quote. */
+        /** @description Present when the customer can correct the postal address, including after a quote. */
         AddressFingerprint: string;
         /** @description The return-from address (name, street, city, province, zip, country, contact). */
         FromAddress: Record<string, unknown>;
         /** @description Where the replacement ships when that differs from from_address. Same shape as from_address. */
         ReplacementDestination: Record<string, unknown>;
-        /** @description true when the shopper may change the replacement address on quote. Present only for exchanges, so its presence tells you the return has a replacement. Absent for refunds. */
+        /** @description true when the customer may change the replacement address on quote. Present only for exchanges, so its presence tells you the return has a replacement. Absent for refunds. */
         CanEditReplacementAddress: boolean;
         ContactErrors: Record<string, unknown>[];
         ShippingMethods: components["schemas"]["ShippingMethod"][];
@@ -932,7 +932,7 @@ interface components {
         Quote: {
             currency: string;
             fingerprint: string;
-            /** @description Available for eligible even exchanges with nothing due now, when the credential can open checkout. A public app key never gets it. Start with regular exchange selected. If the shopper chooses instant exchange, send mode instant to open hosted review with that choice. For charge_and_refund, show the estimated amount as a refundable deposit charged at checkout. For save_payment_method, checkout saves a card without charging it. The amount is the most the shop can charge if the shopper misses the shipping deadline or the store rejects the item. The store can also retain deposit funds to cover an outstanding balance after rejection. */
+            /** @description Available for eligible even exchanges with nothing due now, when the credential can open checkout. A public app key never gets it. Start with regular exchange selected. If the customer chooses instant exchange, send mode instant to open hosted review with that choice. For charge_and_refund, show the estimated amount as a refundable deposit charged at checkout. For save_payment_method, checkout saves a card without charging it. The amount is the most the shop can charge if the customer misses the shipping deadline or the store rejects the item. The store can also retain deposit funds to cover an outstanding balance after rejection. */
             instant_exchange?: {
                 /** @enum {string} */
                 kind: "charge_and_refund" | "save_payment_method";
@@ -963,7 +963,7 @@ interface components {
             }[];
             balance: {
                 /**
-                 * @description due means the shopper owes money. refund means the shop owes.
+                 * @description due means the customer owes money. refund means the shop owes.
                  * @enum {string}
                  */
                 direction: "even" | "due" | "refund";
@@ -976,12 +976,12 @@ interface components {
                 timing: "on_submit" | "later" | "none";
                 amount?: components["schemas"]["Money"];
                 /**
-                 * @description invoice_later is present only when needed_now is false and timing is later: nothing is due now and an invoice follows, so show it as due later and not as charged. When action is save_payment_method, open hosted checkout in payment mode to save a card. Here on_submit describes when the shopper adds the card. No money is collected during setup. PostCo can charge the saved card later if a balance is due. If action is absent, follow next_action without promising a charge. A later balance alone does not require card setup.
+                 * @description invoice_later is present only when needed_now is false and timing is later: nothing is due now and an invoice follows, so show it as due later and not as charged. When action is save_payment_method, open hosted checkout in payment mode to save a card. Here on_submit describes when the customer adds the card. No money is collected during setup. PostCo can charge the saved card later if a balance is due. If action is absent, follow next_action without promising a charge. A later balance alone does not require card setup.
                  * @enum {string}
                  */
                 action?: "save_payment_method" | "invoice_later";
             };
-            /** @description label_fee is what the shopper pays. It is absent when the store pays. */
+            /** @description label_fee is what the customer pays. It is absent when the store pays. */
             shipping: {
                 method: {
                     id?: string;
@@ -1000,7 +1000,7 @@ interface components {
             quote_fingerprint: components["schemas"]["Fingerprint"];
             confirmations?: "exchange_address"[];
         };
-        /** @description The price is known and a card is needed to submit. Nothing was submitted and the shopper has not left your app yet: next_action is open_checkout in payment mode with quote_fingerprint. */
+        /** @description The price is known and a card is needed to submit. Nothing was submitted and the customer has not left your app yet: next_action is open_checkout in payment mode with quote_fingerprint. */
         QuotePaymentRequired: {
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -1019,7 +1019,7 @@ interface components {
             field: string;
             required?: boolean;
         };
-        /** @description The shopper must go to the hosted portal. quote and payment_needed are present when the price is known and only the payment is hosted, because hosted checkout is not set up, the credential lacks returns.submit or it is a public app key. */
+        /** @description The customer must go to the hosted portal. quote and payment_needed are present when the price is known and only the payment is hosted, because hosted checkout is not set up, the credential lacks returns.submit or it is a public app key. */
         QuoteHosted: {
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -1057,14 +1057,14 @@ interface components {
         };
         SubmitRequest: {
             revision: components["schemas"]["Revision"];
-            /** @description quote.fingerprint from the quote you showed the shopper. */
+            /** @description quote.fingerprint from the quote you showed the customer. */
             quote_fingerprint: string;
             shipping_method_id: string;
             exchange_shipping?: string;
-            /** @description Send true only after the shopper confirmed the replacement address. Needed when next_action.confirmations has exchange_address. */
+            /** @description Send true only after the customer confirmed the replacement address. Needed when next_action.confirmations has exchange_address. */
             confirm_address?: boolean;
         };
-        /** @description Only submitted (and already_submitted, a replay of an earlier submit) means the return is committed. stale, blocked, input_required and payment_required did not submit or charge; they can still have saved the shipping choice, so adopt return.revision from the answer. hosted_continuation means the shopper must finish in the hosted portal and nothing was submitted here. Re-read return.state to confirm. */
+        /** @description Only submitted (and already_submitted, a replay of an earlier submit) means the return is committed. stale, blocked, input_required and payment_required did not submit or charge; they can still have saved the shipping choice, so adopt return.revision from the answer. hosted_continuation means the customer must finish in the hosted portal and nothing was submitted here. Re-read return.state to confirm. */
         SubmissionOutcome: components["schemas"]["SubmissionSubmitted"] | components["schemas"]["SubmissionAlreadySubmitted"] | components["schemas"]["SubmissionStale"] | components["schemas"]["SubmissionBlocked"] | components["schemas"]["SubmissionInputRequired"] | components["schemas"]["SubmissionPaymentRequired"] | components["schemas"]["SubmissionHosted"];
         SubmissionSubmitted: {
             /**
@@ -1223,7 +1223,7 @@ interface components {
         CancelRequest: {
             revision: components["schemas"]["Revision"];
         };
-        /** @description cancelled and already_cancelled mean the return is cancelled. hosted_continuation means the shopper can only cancel in the hosted portal. stale and unavailable changed nothing. A status outside this list is mapped to unavailable. next_action carries only kind, step and code. */
+        /** @description cancelled and already_cancelled mean the return is cancelled. hosted_continuation means the customer can only cancel in the hosted portal. stale and unavailable changed nothing. A status outside this list is mapped to unavailable. next_action carries only kind, step and code. */
         CancellationOutcome: components["schemas"]["Cancelled"] | components["schemas"]["AlreadyCancelled"] | components["schemas"]["CancellationStale"] | components["schemas"]["CancellationUnavailable"] | components["schemas"]["CancellationHosted"];
         Cancelled: {
             /**
@@ -1338,7 +1338,7 @@ interface components {
                 };
             };
         };
-        /** @description The request was understood but not applied. error.code is stale_revision, return_not_supported, return_not_editable, or an action-specific code. Follow error.next_action. On any call with a session, verification_required (next_action.kind continue_in_hosted_portal) means the shopper must continue in the store's hosted returns portal, and assistance_required (gift sessions, next_action.kind unavailable) means the shopper must contact the store. Neither carries a URL. Do not retry either one. */
+        /** @description The request was understood but not applied. error.code is stale_revision, return_not_supported, return_not_editable, or an action-specific code. Follow error.next_action. On any call with a session, verification_required (next_action.kind continue_in_hosted_portal) means the customer must continue in the store's hosted returns portal, and assistance_required (gift sessions, next_action.kind unavailable) means the customer must contact the store. Neither carries a URL. Do not retry either one. */
         Declined: {
             headers: {
                 [name: string]: unknown;
@@ -1452,7 +1452,7 @@ interface operations {
                 /**
                  * @example {
                  *       "order": "#1001",
-                 *       "email_or_phone": "shopper@example.com"
+                 *       "email_or_phone": "customer@example.com"
                  *     }
                  */
                 "application/json": components["schemas"]["LookupRequest"];
@@ -1496,7 +1496,7 @@ interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            /** @description The shopper's details matched, but the order must be verified in the hosted portal. No session is opened and no order data is returned. Tell the shopper to continue in the store's hosted returns portal. next_action carries no URL. Do not retry. */
+            /** @description The customer's details matched, but the order must be verified in the hosted portal. No session is opened and no order data is returned. Tell the customer to continue in the store's hosted returns portal. next_action carries no URL. Do not retry. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2189,7 +2189,7 @@ interface operations {
                     revision: string;
                     /** @enum {string} */
                     mode: "payment" | "instant";
-                    /** @description quote.fingerprint from the quote you showed the shopper. */
+                    /** @description quote.fingerprint from the quote you showed the customer. */
                     quote_fingerprint: string;
                 } | {
                     revision: string;
@@ -2287,7 +2287,7 @@ type UnknownNextAction = {
     kind: "unknown";
     rawKind: string;
 };
-/** What the API says the shopper can do next. Switch on `kind`. */
+/** What the API says the customer can do next. Switch on `kind`. */
 type NextAction = KnownNextAction | UnknownNextAction;
 declare function isKnownAction(action: NextAction): action is KnownNextAction;
 
@@ -2351,7 +2351,7 @@ type CancelResult = Answered<"cancelReturn", 200>;
 interface StartReturnResult {
     /**
      * Replaces the session token you hold. Save it now: the old token cannot reach this return, and this
-     * object refuses further calls. Continue with `shopper.withSession(replacementSessionToken)`.
+     * object refuses further calls. Continue with `customer.withSession(replacementSessionToken)`.
      */
     replacementSessionToken: string;
     expiresAt: string;
@@ -2377,7 +2377,7 @@ type OpenCheckoutInput = CheckoutBody;
 type CancelInput = Api<"CancelRequest">;
 
 /**
- * One shopper's journey with one session token. Writes take the return's current `revision` and answer
+ * One customer's journey with one session token. Writes take the return's current `revision` and answer
  * with a new snapshot in `return`; use its `revision` for the next write. No write is ever sent twice.
  * `return.nextAction` names the next step of the whole journey.
  */
@@ -2400,7 +2400,7 @@ interface BrowserReturnSession {
     chooseReason(returnId: string, itemId: string, input: ChooseReasonInput): Promise<ItemResult>;
     /** Answers one stage of an item's questions. */
     answerQuestions(returnId: string, itemId: string, input: AnswerQuestionsInput): Promise<ItemResult>;
-    /** The variants of a replacement product, with what each one costs the shopper. */
+    /** The variants of a replacement product, with what each one costs the customer. */
     listReplacements(returnId: string, itemId: string, input: ListReplacementsInput): Promise<ReplacementsResult>;
     /** Saves a refund method or a replacement. Anything but `selection.status === "saved"` saved nothing. */
     chooseResolution(returnId: string, itemId: string, input: ChooseResolutionInput): Promise<SelectionResult>;
@@ -2411,7 +2411,7 @@ interface BrowserReturnSession {
     priceReturn(returnId: string, input: PriceReturnInput): Promise<PriceReturnResult>;
     /**
      * Narrow on `submission.status`. Only `submitted` and `already_submitted` mean the request exists. On
-     * `stale` with code `quote_changed`, show `submission.quote` and ask the shopper again.
+     * `stale` with code `quote_changed`, show `submission.quote` and ask the customer again.
      */
     submit(returnId: string, input: SubmitInput): Promise<SubmitResult>;
     cancel(returnId: string, input: CancelInput): Promise<CancelResult>;
@@ -2419,7 +2419,7 @@ interface BrowserReturnSession {
 interface ReturnSession extends BrowserReturnSession {
     /**
      * A ticket for PostCo's hosted card page, for the `mode` and fingerprint a next action names. On
-     * `ready`, have the shopper's browser POST `ticket` to `destination`. Nothing is charged by this call.
+     * `ready`, have the customer's browser POST `ticket` to `destination`. Nothing is charged by this call.
      */
     openCheckout(returnId: string, input: OpenCheckoutInput): Promise<CheckoutResult>;
 }
@@ -2438,29 +2438,29 @@ interface BrowserReturnsClientOptions extends TransportOptions {
     /** The store's publishable key, starting with `pk_`. */
     publishableKey: string;
 }
-interface ShopperLookup {
+interface CustomerLookup {
     /** The store's public settings. Needs no session. */
     getConfiguration(): Promise<ConfigurationResult>;
-    /** Verifies the shopper against one order. The token expires at `session.expiresAt`. Creates nothing. */
+    /** Verifies the customer against one order. The token expires at `session.expiresAt`. Creates nothing. */
     lookup(input: LookupInput): Promise<LookupResult>;
 }
-interface Shopper extends ShopperLookup {
-    /** Continues on your server with a token from `lookup` or `startReturn`, for that shopper only. */
+interface Customer extends CustomerLookup {
+    /** Continues on your server with a token from `lookup` or `startReturn`, for that customer only. */
     withSession(sessionToken: string): ReturnSession;
 }
-interface BrowserReturnsClient extends ShopperLookup {
-    /** Continues with a token from `lookup` or `startReturn`. Keep the token private to the current shopper. */
+interface BrowserReturnsClient extends CustomerLookup {
+    /** Continues with a token from `lookup` or `startReturn`. Keep the token private to the current customer. */
     withSession(sessionToken: string): BrowserReturnSession;
 }
 interface ReturnsClient {
     /**
-     * Required before any call, once per incoming request. `ip` is the shopper's own public address as
+     * Required before any call, once per incoming request. `ip` is the customer's own public address as
      * your hosting provider reports it (for example `CF-Connecting-IP` on Cloudflare). Never read it
      * from a header or field the browser can set, and never send your server's address.
      */
-    forShopper(shopper: {
+    forCustomer(customer: {
         ip: string;
-    }): Shopper;
+    }): Customer;
 }
 declare function createReturnsClient(options: ReturnsClientOptions): ReturnsClient;
 declare function createBrowserReturnsClient(options: BrowserReturnsClientOptions): BrowserReturnsClient;
@@ -2522,4 +2522,4 @@ declare function unsupportedInputs(outcome: Outcome, supported: readonly string[
 /** The API version this SDK was written against, sent as `X-Headless-Version`. */
 declare const API_VERSION = "2027-01-01";
 
-export { API_VERSION, type Answer, type AnswerQuestionsInput, type AnswerReturnQuestionsInput, type BrowserReturnSession, type BrowserReturnsClient, type BrowserReturnsClientOptions, type CancelInput, type CancelResult, type CancellationOutcome, type CheckoutOutcome, type CheckoutResult, type ChooseReasonInput, type ChooseResolutionInput, type Configuration, type ConfigurationResult, type Item, type ItemResult, type ItemsResult, type KnownNextAction, type KnownNextActionKind, type ListReplacementsInput, type LookupInput, type LookupResult, type Money, type NextAction, type NextActionOf, type Offer, type OpenCheckoutInput, PostcoReturnsError, type PostcoReturnsErrorCode, type PostcoReturnsErrorType, type PrepareShippingInput, type PrepareShippingResult, type PriceReturnInput, type PriceReturnResult, type QuestionsResult, type Quote, type QuoteOutcome, type RemoveItemInput, type RemoveResult, type ReplacementsResult, type RequiredInput, type Requirements, type Return, type ReturnPayment, type ReturnProgress, type ReturnResult, type ReturnSession, type ReturnableLine, type ReturnsClient, type ReturnsClientOptions, type SavedChoice, type SelectItemInput, type SelectionOutcome, type SelectionResult, type ShippingMethod, type ShippingOutcome, type Shopper, type StartReturnInput, type StartReturnResult, type SubmissionOutcome, type SubmitInput, type SubmitResult, type UnknownNextAction, createBrowserReturnsClient, createReturnsClient, isKnownAction, isPostcoReturnsError, unsupportedInputs };
+export { API_VERSION, type Answer, type AnswerQuestionsInput, type AnswerReturnQuestionsInput, type BrowserReturnSession, type BrowserReturnsClient, type BrowserReturnsClientOptions, type CancelInput, type CancelResult, type CancellationOutcome, type CheckoutOutcome, type CheckoutResult, type ChooseReasonInput, type ChooseResolutionInput, type Configuration, type ConfigurationResult, type Customer, type Item, type ItemResult, type ItemsResult, type KnownNextAction, type KnownNextActionKind, type ListReplacementsInput, type LookupInput, type LookupResult, type Money, type NextAction, type NextActionOf, type Offer, type OpenCheckoutInput, PostcoReturnsError, type PostcoReturnsErrorCode, type PostcoReturnsErrorType, type PrepareShippingInput, type PrepareShippingResult, type PriceReturnInput, type PriceReturnResult, type QuestionsResult, type Quote, type QuoteOutcome, type RemoveItemInput, type RemoveResult, type ReplacementsResult, type RequiredInput, type Requirements, type Return, type ReturnPayment, type ReturnProgress, type ReturnResult, type ReturnSession, type ReturnableLine, type ReturnsClient, type ReturnsClientOptions, type SavedChoice, type SelectItemInput, type SelectionOutcome, type SelectionResult, type ShippingMethod, type ShippingOutcome, type StartReturnInput, type StartReturnResult, type SubmissionOutcome, type SubmitInput, type SubmitResult, type UnknownNextAction, createBrowserReturnsClient, createReturnsClient, isKnownAction, isPostcoReturnsError, unsupportedInputs };

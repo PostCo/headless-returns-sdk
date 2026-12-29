@@ -14,27 +14,27 @@ const COLLECTS = ["confirm_address"];
 async function refund(): Promise<string> {
   const client = createReturnsClient({ secretKey: env("RETURNS_SECRET_KEY"), baseUrl: env("RETURNS_API_URL") });
   // In a web server, take the address from your hosting provider, once per incoming request.
-  const shopper = client.forShopper({ ip: env("SHOPPER_IP") });
+  const customer = client.forCustomer({ ip: env("CUSTOMER_IP") });
 
-  const found = await shopper.lookup({ order: env("ORDER"), emailOrPhone: env("CONTACT") });
-  if (found.conflict === "eu_withdrawal") return "Send the shopper to the store's withdrawal page";
+  const found = await customer.lookup({ order: env("ORDER"), emailOrPhone: env("CONTACT") });
+  if (found.conflict === "eu_withdrawal") return "Send the customer to the store's withdrawal page";
 
   let token = found.session.token;
   let current: Return;
   if (found.return) {
     current = found.return;
   } else {
-    const started = await shopper.withSession(token).startReturn();
+    const started = await customer.withSession(token).startReturn();
     token = started.replacementSessionToken; // the old token is finished
     current = started.return;
   }
-  const returns = shopper.withSession(token);
+  const returns = customer.withSession(token);
   const id = current.id;
   const size = process.env.EXCHANGE_SIZE;
 
   let next: NextAction = current.nextAction;
   let item: Item | undefined;
-  let quotedWith: string | undefined; // the shipping method the shopper last saw a price for
+  let quotedWith: string | undefined; // the shipping method the customer last saw a price for
 
   for (let turn = 0; turn < 15; turn += 1) {
     const { revision } = current;
@@ -106,9 +106,9 @@ async function refund(): Promise<string> {
         const { quote } = priced;
         if (unsupportedInputs(quote, COLLECTS).length) return WEB;
         if (quote.status !== "ready" && quote.status !== "payment_required") return `Quote: ${quote.status}`;
-        const words = { refund: "The shopper gets back", even: "Nothing to pay", due: "The shopper owes" };
+        const words = { refund: "The customer gets back", even: "Nothing to pay", due: "The customer owes" };
         console.log(words[quote.quote.balance.direction], quote.quote.balance.amount);
-        // In your storefront, show that and go on only when the shopper confirms it.
+        // In your storefront, show that and go on only when the customer confirms it.
         quotedWith = shippingMethodId;
         next = quote.nextAction;
         break;
@@ -125,7 +125,7 @@ async function refund(): Promise<string> {
         current = sent.return;
         const { submission } = sent;
         if (unsupportedInputs(submission, COLLECTS).length) return WEB;
-        // A changed price or a missing detail: the shopper has to see it before anything is sent again.
+        // A changed price or a missing detail: the customer has to see it before anything is sent again.
         if (submission.status !== "submitted" && submission.status !== "already_submitted") {
           return `Not submitted: ${submission.status}`;
         }

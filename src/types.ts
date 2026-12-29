@@ -53,7 +53,7 @@ export type CancelResult = Answered<"cancelReturn", 200>;
 export interface StartReturnResult {
   /**
    * Replaces the session token you hold. Save it now: the old token cannot reach this return, and this
-   * object refuses further calls. Continue with `shopper.withSession(replacementSessionToken)`.
+   * object refuses further calls. Continue with `customer.withSession(replacementSessionToken)`.
    */
   replacementSessionToken: string;
   expiresAt: string;

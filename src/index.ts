@@ -5,7 +5,7 @@ export {
   type BrowserReturnsClientOptions,
   type ReturnsClient,
   type ReturnsClientOptions,
-  type Shopper,
+  type Customer,
 } from "./client";
 export { type BrowserReturnSession, type ReturnSession } from "./return-session";
 export {
